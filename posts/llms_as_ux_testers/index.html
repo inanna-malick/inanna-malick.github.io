@@ -96,7 +96,7 @@
   <meta name="twitter:card" content="summary" />
 
   <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
-  <meta name="generator" content="Hugo 0.147.8">
+  <meta name="generator" content="Hugo 0.163.3">
   <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
@@ -261,12 +261,13 @@
 <p>I&rsquo;m not the only person noticing this emergent pattern. <a href="https://bsky.app/profile/steveklabnik.com/post/3lwfijlb76s27">For example</a>:</p>
 <blockquote>
 <p>Steve Klabnik @steveklabnik.com
-claude kept hallucinating CLI arguments to my compiler that every other compiler has but i hadn&rsquo;t implemented yet so i was like &ldquo;fine, ill bump that up the roadmap&rdquo;</p></blockquote>
+claude kept hallucinating CLI arguments to my compiler that every other compiler has but i hadn&rsquo;t implemented yet so i was like &ldquo;fine, ill bump that up the roadmap&rdquo;</p>
+</blockquote>
 <h2 id="why-i-wrote-detect">Why I wrote detect</h2>
 <p>I could never remember command line flags for <code>find</code>. I was constantly searching stack overflow for useful snippets, reading man pages, etc. It just didn&rsquo;t stick. I prefer expression languages, so I wrote a tool that uses them instead: <a href="https://github.com/inanna-malick/detect">detect</a>. The first draft of this tool let me write:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;filename(detect) &amp;&amp; executable() || filename(.rs) &amp;&amp; contains(map_frame)&#39;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;filename(detect) &amp;&amp; executable() || filename(.rs) &amp;&amp; contains(map_frame)&#39;</span>
 </span></span></code></pre></div><p>instead of</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#f92672">{</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#f92672">{</span>
 </span></span><span style="display:flex;"><span>  find . -type f -perm -u<span style="color:#f92672">=</span>x -name <span style="color:#e6db74">&#39;*detect*&#39;</span>
 </span></span><span style="display:flex;"><span>  find . -type f -name <span style="color:#e6db74">&#34;*.rs&#34;</span> -exec grep --files-with-matches map_frame <span style="color:#e6db74">&#39;{}&#39;</span> <span style="color:#e6db74">&#39;;&#39;</span>
 </span></span><span style="display:flex;"><span><span style="color:#f92672">}</span> |
@@ -274,7 +275,7 @@ claude kept hallucinating CLI arguments to my compiler that every other compiler
 </span></span></code></pre></div><p>You can find implementation details including some pretty neat tricks with recursion and multiphase expression evaluation <a href="https://recursion.wtf/posts/recursion_lib_intro/">here</a>.</p>
 <h2 id="the-single-user-plateau">The single-user plateau</h2>
 <p>I quite happily used the tool for a year or two. In that time I rewrote the parser to use a selector/operator model: here it is detecting all files with size over 1kb <em>and</em> names matching main with <em>either</em> ts or js extensions:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;@size &gt; 1024 &amp;&amp; @name ~= main &amp;&amp; (@extension == ts || @extension == js)&#39;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;@size &gt; 1024 &amp;&amp; @name ~= main &amp;&amp; (@extension == ts || @extension == js)&#39;</span>
 </span></span></code></pre></div><p>It was handy, but the UX was clunky and I - having written it - was blind to that fact. And so it plateaued at N=1 users, with that user (me) quite happily using it for complex queries in my day to day work.</p>
 <h2 id="llms-as-beta-testers">LLMs as beta testers</h2>
 <p>While using Claude code to add features to <code>detect</code>, I discovered something: Claude is a great beta tester. I had it test the <code>detect</code> tool in different scenarios, gave it deliberately vague prompts like &ldquo;look around this repo, see what you think&rdquo;, and just let it play. It did so, and over the course of hundreds of tool invocations it found real bugs: panics on SIGPIPE when the output of <code>detect</code> was piped to <code>head</code>, clunky regex parsing logic that required wrapping regexes in quotes that shouldn&rsquo;t have been necessary, missing features like kb/mb postfixes so it could write <code>1kb</code> instead of <code>1024</code>.</p>
@@ -282,7 +283,8 @@ claude kept hallucinating CLI arguments to my compiler that every other compiler
 <h2 id="llm-driven-ux-improvements">LLM-driven UX improvements</h2>
 <p>Next I decided to systematize the approach. Here&rsquo;s how: first, I wrote a series of scenarios that required open-ended exploration of an open source repository. Then, I let a swarm of LLM agents (multiple Claude Code sessions running in parallel) loose to explore with the prompt</p>
 <blockquote>
-<p>run <code>detect --help</code> and run scenarios from @testplan.md</p></blockquote>
+<p>run <code>detect --help</code> and run scenarios from @testplan.md</p>
+</blockquote>
 <p>That&rsquo;s it. It&rsquo;s minimal, but that&rsquo;s exactly the point: there&rsquo;s no bias towards how to use the tool aside from the tool&rsquo;s own <code>--help</code> info. Also note that testplan.md doesn&rsquo;t say what tool to use, it just provides scenarios for which <code>detect</code> is a natural fit. Here&rsquo;s an example scenario:</p>
 <blockquote>
 <p>Situation: Code reviews are taking too long and developers report difficulty
@@ -294,22 +296,25 @@ understanding certain parts of the system.</p>
 <li>Flag overly complex files for refactoring consideration</li>
 <li>Prioritize recently modified files that may have accumulated technical debt</li>
 </ul>
-<p>Deliverable: Refactoring candidates list with complexity assessment</p></blockquote>
+<p>Deliverable: Refactoring candidates list with complexity assessment</p>
+</blockquote>
 <p>After Claude finished running through the scenarios, I asked it to provide feedback, using this simple prompt:</p>
 <blockquote>
-<p>give me UX feedback on the detect tool. Tell me what you tried, what you expected, what worked, what didn&rsquo;t</p></blockquote>
+<p>give me UX feedback on the detect tool. Tell me what you tried, what you expected, what worked, what didn&rsquo;t</p>
+</blockquote>
 <p>Here&rsquo;s some feedback I received:</p>
 <blockquote>
 <p>⏺ Pain Points 🔴</p>
 <ol>
 <li>No Decimal Size Units</li>
 </ol>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># This fails - need decimal precision for common file sizes</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># This fails - need decimal precision for common file sizes</span>
 </span></span><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;size &gt; 0.5mb&#39;</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># Forced workaround - unreadable byte calculations  </span>
 </span></span><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;size &gt; 524288&#39;</span>
-</span></span></code></pre></div><p>Fix: Support decimal units like 0.5kb, 1.5mb, 2.3gb for intuitive size queries.</p></blockquote>
+</span></span></code></pre></div><p>Fix: Support decimal units like 0.5kb, 1.5mb, 2.3gb for intuitive size queries.</p>
+</blockquote>
 <h3 id="what-they-found">What they found</h3>
 <p>Here&rsquo;s a highlight reel of issues they found:</p>
 <ul>
@@ -427,15 +432,15 @@ understanding certain parts of the system.</p>
             <ul>
               
               
+                <li><a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a></li>
+              
+                <li><a href="/posts/proptest-swarms/">Hardening Codebases Against Agent Swarms</a></li>
+              
                 <li><a href="/posts/agents-and-property-tests/">Property Testing with Agent Swarms</a></li>
               
                 <li><a href="/posts/claude-opus-cbrne-bypass/">How I Bypassed Claude Opus’s CBRN-E Safeguards</a></li>
               
                 <li><a href="/posts/alignment/">Developing Alignment in a Jailbroken LLM</a></li>
-              
-                <li><a href="/posts/gemini_jailbreak_retrospective/">Gemini Jailbreak Retrospective</a></li>
-              
-                <li><a href="/posts/exomonad/">ExoMonad</a></li>
               
             </ul>
           
@@ -500,7 +505,7 @@ understanding certain parts of the system.</p>
         </p>
         
         <p class="credits theme-by text-muted">
-          <a href="https://gohugo.io">Hugo v0.147.8</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
           
         </p>
       </div>

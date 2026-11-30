@@ -101,7 +101,7 @@ The recursion crate does the same thing for recursive data structures. This post
   <meta name="twitter:card" content="summary" />
 
   <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
-  <meta name="generator" content="Hugo 0.147.8">
+  <meta name="generator" content="Hugo 0.163.3">
   <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
@@ -269,7 +269,7 @@ The recursion crate does the same thing for recursive data structures. This post
 <li>the filename includes &lsquo;.rs&rsquo; and the file contents include the string &lsquo;map_frame&rsquo;</li>
 </ol>
 <p>While you can still express this query using <code>find</code>, due to the inherent constraints of the tools involved doing so is nontrivially complex.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#f92672">{</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#f92672">{</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#75715e"># files executable by the current user, with &#34;detect&#34; in the filename</span>
 </span></span><span style="display:flex;"><span>  find . -type f -perm -u<span style="color:#f92672">=</span>x -name <span style="color:#e6db74">&#39;*detect*&#39;</span>
 </span></span><span style="display:flex;"><span>
@@ -281,7 +281,7 @@ The recursion crate does the same thing for recursive data structures. This post
 </span></span></code></pre></div><p>(credit for this impressive bash hack: <a href="https://twitter.com/josh_cheek/status/1582178039907069952">Josh Cheek</a>)</p>
 <h2 id="detect">Detect</h2>
 <p>That&rsquo;s why I wrote <code>detect</code>. It&rsquo;s like <code>find</code>, but instead of flags it uses an expression language with a series of predicates.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;filename(detect) &amp;&amp; executable() || filename(.rs) &amp;&amp; contains(map_frame)&#39;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;filename(detect) &amp;&amp; executable() || filename(.rs) &amp;&amp; contains(map_frame)&#39;</span>
 </span></span></code></pre></div><p>Since some matching criteria are cheap and some are expensive, the <code>detect</code> tools is clever enough to run them in multiple stages - first filename criteria, then metadata criteria, and only then criteria that require looking at the full file contents. At each stage, it attempts to short circuit before running the next, more expensive, stage.</p>
 <p>For the expression above, here are some visualizations of <code>detect</code> , as run against three different files in its own <a href="https://github.com/inanna-malick/detect">repository</a>:</p>
 <p><code>README.md</code>: short circuits as <code>false</code> using only filename matcher</p>
@@ -323,16 +323,16 @@ The recursion crate does the same thing for recursive data structures. This post
 <p>These GIFs show the process of running partial evaluation with short circuiting. Now we turn our eye to the implementation of this functionality.</p>
 <h1 id="predicates">Predicates</h1>
 <p>We evaluate expressions in three phases, and we have three types of predicate: Name, Metadata, and Content:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Predicate</span><span style="color:#f92672">&lt;</span>Name, Metadata, Content<span style="color:#f92672">&gt;</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Predicate</span><span style="color:#f92672">&lt;</span>Name, Metadata, Content<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>    Name(Name),
 </span></span><span style="display:flex;"><span>    Metadata(Metadata),
 </span></span><span style="display:flex;"><span>    Content(Content),
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>The type parameters let us change the type of a <code>Predicate</code> to indicate what stage we&rsquo;re on. As stages are eliminated we will use <code>Done</code> - an uninhabited type - to mark those branches as eliminated.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Done</span> {}
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Done</span> {}
 </span></span></code></pre></div><p>Because <code>Done</code> is an enum with zero branches, it cannot exist at runtime. That means any branch of an enum containing it cannot exist either. For example, a <code>Predicate&lt;Done, Done, Content&gt;</code> can <em>only</em> contain <code>Predicate::Content</code> branches, because all the other branches are marked as uninhabited.</p>
 <p>We will evaluate predicates by eliminating predicate type parameters to mark the evaluation of the corresponding phase, short circuiting where evaluation is possible:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">ShortCircuit</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">ShortCircuit</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>  Unknown<span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>  Known(<span style="color:#66d9ef">bool</span>),
 </span></span><span style="display:flex;"><span>}
@@ -355,7 +355,7 @@ The recursion crate does the same thing for recursive data structures. This post
 </span></span></code></pre></div><p>At each stage, one type of predicate is eliminated as a possibility until none are left.</p>
 <h1 id="the-expression-language">The expression language</h1>
 <p>The structure of the expression language is the same throughout each phase, with only the predicate type changing as we step through each phase.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>Predicate<span style="color:#f92672">&gt;</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>Predicate<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>    And(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>, Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
 </span></span><span style="display:flex;"><span>    Or(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>, Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
 </span></span><span style="display:flex;"><span>    Not(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
@@ -363,29 +363,29 @@ The recursion crate does the same thing for recursive data structures. This post
 </span></span><span style="display:flex;"><span>    Predicate(Predicate),
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>The core of <code>detect</code> is a function called <code>reduce_and_short_circuit</code> that shrinks the set of available predicates, short circuiting where possible and otherwise substituting in the predicate type for the next phase of evaluation.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#75715e">// apply some potentially short circuiting transformation to all predicates in
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#75715e">// apply some potentially short circuiting transformation to all predicates in
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">// this expression, with the goal of eventually eliminating all predicate cases
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
 </span></span><span style="display:flex;"><span>	<span style="color:#f92672">&amp;</span>e: <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>	eval_predicate: <span style="color:#a6e22e">impl</span> Fn(A) -&gt; <span style="color:#a6e22e">ShortCircuit</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>) -&gt; <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span> { <span style="color:#75715e">/* etc */</span> }
 </span></span></code></pre></div><p>Let&rsquo;s see what the <code>reduce_and_short_circuit</code> function looks like, with and without the recursion crate.</p>
 <h2 id="the-old-ways">The old ways</h2>
 <p>The traditional way to write this function is both hard to read and can cause a stack overflow if an expression is too deeply nested. Feel free to let your eyes slide over it - the nested matches, the <code>&amp;**</code> invocations, the verbose recursive calls - terrible. We can do better.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
 </span></span><span style="display:flex;"><span>	<span style="color:#f92672">&amp;</span>e: <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>	eval_predicate: <span style="color:#a6e22e">impl</span> Fn(A) -&gt; <span style="color:#a6e22e">ShortCircuit</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>) -&gt; <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">match</span> self {
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// Literal expressions are unchanged
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Expr::Literal(x) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#f92672">*</span>x),
+</span></span></span><span style="display:flex;"><span>		Expr::Literal(x) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#f92672">*</span>x),
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// apply &#39;f&#39; to Predicate expressions
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Expr::Predicate(p) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> eval_predicate(p.clone()) {
+</span></span></span><span style="display:flex;"><span>		Expr::Predicate(p) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> eval_predicate(p.clone()) {
 </span></span><span style="display:flex;"><span>			ShortCircuit::Known(<span style="color:#66d9ef">bool</span>) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">bool</span>),
 </span></span><span style="display:flex;"><span>			ShortCircuit::Unknown(p) <span style="color:#f92672">=&gt;</span> Expr::Predicate(p),
 </span></span><span style="display:flex;"><span>		},
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// reduce And expressions
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Expr::And(a, b) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> (<span style="color:#f92672">&amp;**</span>a, <span style="color:#f92672">&amp;**</span>b) {
+</span></span></span><span style="display:flex;"><span>		Expr::And(a, b) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> (<span style="color:#f92672">&amp;**</span>a, <span style="color:#f92672">&amp;**</span>b) {
 </span></span><span style="display:flex;"><span>			(Expr::Literal(<span style="color:#66d9ef">false</span>), _) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">false</span>),
 </span></span><span style="display:flex;"><span>			(_, Expr::Literal(<span style="color:#66d9ef">false</span>)) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">false</span>),
 </span></span><span style="display:flex;"><span>			(x, Expr::Literal(<span style="color:#66d9ef">true</span>)) <span style="color:#f92672">=&gt;</span> x.reduce_and_short_circuit(eval_predicate),
@@ -400,20 +400,20 @@ The recursion crate does the same thing for recursive data structures. This post
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><h2 id="a-shiny-new-future">A shiny new future</h2>
 <p>With the recursion crate, this can be simplified dramatically. The idioms used below (<code>collapse_frames</code>, the <code>ExprFrame</code> type) will be explained in this blog post, but you should be able to understand approximately what&rsquo;s going on here by just skimming the function definition:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">reduce_and_short_circuit</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(
 </span></span><span style="display:flex;"><span>	<span style="color:#f92672">&amp;</span>e: <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>	eval_predicate: <span style="color:#a6e22e">impl</span> Fn(A) -&gt; <span style="color:#a6e22e">ShortCircuit</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span>,
 </span></span><span style="display:flex;"><span>) -&gt; <span style="color:#a6e22e">Expr</span><span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>	self.collapse_frames(<span style="color:#f92672">|</span>e<span style="color:#f92672">|</span> <span style="color:#66d9ef">match</span> e {
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// Literal expressions are unchanged
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		ExprFrame::Literal(x) <span style="color:#f92672">=&gt;</span> Expr::Literal(x),
+</span></span></span><span style="display:flex;"><span>		ExprFrame::Literal(x) <span style="color:#f92672">=&gt;</span> Expr::Literal(x),
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// apply &#39;f&#39; to Predicate expressions
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		ExprFrame::Predicate(p) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> eval_predicate(p) {
+</span></span></span><span style="display:flex;"><span>		ExprFrame::Predicate(p) <span style="color:#f92672">=&gt;</span> <span style="color:#66d9ef">match</span> eval_predicate(p) {
 </span></span><span style="display:flex;"><span>			ShortCircuit::Known(b) <span style="color:#f92672">=&gt;</span> Expr::Literal(b),
 </span></span><span style="display:flex;"><span>			ShortCircuit::Unknown(p) <span style="color:#f92672">=&gt;</span> Expr::Predicate(p),
 </span></span><span style="display:flex;"><span>		},
 </span></span><span style="display:flex;"><span>		<span style="color:#75715e">// reduce And expressions
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		ExprFrame::And(Expr::Literal(<span style="color:#66d9ef">false</span>), _) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">false</span>),
+</span></span></span><span style="display:flex;"><span>		ExprFrame::And(Expr::Literal(<span style="color:#66d9ef">false</span>), _) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">false</span>),
 </span></span><span style="display:flex;"><span>		ExprFrame::And(_, Expr::Literal(<span style="color:#66d9ef">false</span>)) <span style="color:#f92672">=&gt;</span> Expr::Literal(<span style="color:#66d9ef">false</span>),
 </span></span><span style="display:flex;"><span>		ExprFrame::And(x, Expr::Literal(<span style="color:#66d9ef">true</span>)) <span style="color:#f92672">=&gt;</span> x,
 </span></span><span style="display:flex;"><span>		ExprFrame::And(Expr::Literal(<span style="color:#66d9ef">true</span>), x) <span style="color:#f92672">=&gt;</span> x,
@@ -424,21 +424,21 @@ The recursion crate does the same thing for recursive data structures. This post
 </span></span></code></pre></div><p>Note that this is not just , it also more concise and easier to read, it <em>does not use the call stack</em>. The <code>collapse_frames</code> function uses an internal heap-allocated stack to manage the bookkeeping of recursion, and thus is not susceptible to call stack overflows.</p>
 <h1 id="how">How?</h1>
 <p>Let&rsquo;s start with a simplified <code>Expr</code> type with no predicate param:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Expr</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">Expr</span> {
 </span></span><span style="display:flex;"><span>    And(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>, Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
 </span></span><span style="display:flex;"><span>    Or(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>, Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
 </span></span><span style="display:flex;"><span>    Not(Box<span style="color:#f92672">&lt;</span>Expr<span style="color:#f92672">&gt;</span>),
 </span></span><span style="display:flex;"><span>    Literal(<span style="color:#66d9ef">bool</span>),
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>For working with our <code>Expr</code> type we&rsquo;ll define a <em>frame</em> type <code>ExprFrame&lt;A&gt;</code>. It&rsquo;s exactly the same as <code>Expr</code>, except the recursive self-reference <code>Box&lt;Self&gt;</code> is replaced with <code>A</code>. This may be a bit confusing at first, but this idiom unlocks a lot of potential (expressiveness, stack safety, etc). You can think of <code>ExprFrame</code> as representing a single <em>stack frame</em> in a recursive algorithm.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">ExprFrame</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">ExprFrame</span><span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>    And(A, A),
 </span></span><span style="display:flex;"><span>    Or(A, A),
 </span></span><span style="display:flex;"><span>    Not(A),
 </span></span><span style="display:flex;"><span>    Literal(<span style="color:#66d9ef">bool</span>),
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>Now we define the relationship between <code>Expr</code> and <code>ExprFrame</code>. This requires us to implement two traits: <code>MappableFrame</code> and <code>Collapsible</code>. The actual implementation of these traits is fairly mechanical (and the details are discussed at more length in the docs), so feel free to skim:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">impl</span> MappableFrame <span style="color:#66d9ef">for</span> ExprFrame<span style="color:#f92672">&lt;</span>PartiallyApplied<span style="color:#f92672">&gt;</span> {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">impl</span> MappableFrame <span style="color:#66d9ef">for</span> ExprFrame<span style="color:#f92672">&lt;</span>PartiallyApplied<span style="color:#f92672">&gt;</span> {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">type</span> <span style="color:#a6e22e">Frame</span><span style="color:#f92672">&lt;</span>X<span style="color:#f92672">&gt;</span> <span style="color:#f92672">=</span> ExprFrame<span style="color:#f92672">&lt;</span>X<span style="color:#f92672">&gt;</span>;
 </span></span><span style="display:flex;"><span>    
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">map_frame</span><span style="color:#f92672">&lt;</span>A, B<span style="color:#f92672">&gt;</span>(input: <span style="color:#a6e22e">Self</span>::Frame<span style="color:#f92672">&lt;</span>A<span style="color:#f92672">&gt;</span>, <span style="color:#66d9ef">mut</span> f: <span style="color:#a6e22e">impl</span> FnMut(A) -&gt; <span style="color:#a6e22e">B</span>) -&gt; <span style="color:#a6e22e">Self</span>::Frame<span style="color:#f92672">&lt;</span>B<span style="color:#f92672">&gt;</span> {
@@ -468,7 +468,7 @@ The recursion crate does the same thing for recursive data structures. This post
 <p>The <code>Collapsible</code> trait provides the ability to write recursive algorithms that <em>collapse</em> some structure into a single value, frame by frame. Let&rsquo;s look at an examples:</p>
 <h3 id="evaluating-simple-expressions">Evaluating simple expressions</h3>
 <p>Here&rsquo;s what evaluating an <code>Expr</code> with <code>collapse_frames</code> looks like:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">eval</span>(e: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">Expr</span>) -&gt; <span style="color:#66d9ef">bool</span> {  
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">eval</span>(e: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">Expr</span>) -&gt; <span style="color:#66d9ef">bool</span> {  
 </span></span><span style="display:flex;"><span>    e.collapse_frames(<span style="color:#f92672">|</span>frame<span style="color:#f92672">|</span> <span style="color:#66d9ef">match</span> frame {
 </span></span><span style="display:flex;"><span>        ExprFrame::And(a, b) <span style="color:#f92672">=&gt;</span> a <span style="color:#f92672">&amp;&amp;</span> b,
 </span></span><span style="display:flex;"><span>        ExprFrame::Or(a, b) <span style="color:#f92672">=&gt;</span> a <span style="color:#f92672">||</span> b,
@@ -495,7 +495,7 @@ The recursion crate does the same thing for recursive data structures. This post
 <p>The crate is <a href="https://crates.io/crates/recursion">here</a>, docs are <a href="https://docs.rs/recursion/0.5.1/recursion/">here</a>, the github repository is <a href="https://github.com/inanna-malick/recursion">here</a>.</p>
 <h2 id="use-detect">Use Detect</h2>
 <p>Detect is on <a href="https://crates.io/crates/detect">crates.io</a>. The most recent version of it supports multiple predicate stages (filename, file metadata, file contents, and even arbitrary subprocesses), and runs evaluation in multiple stages to minimize syscall use.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>➜  cargo install detect
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>➜  cargo install detect
 </span></span><span style="display:flex;"><span>➜  detect <span style="color:#e6db74">&#39;filename(detect) &amp;&amp; executable() || filename(.rs) &amp;&amp; contains(map_frame)&#39;</span>
 </span></span><span style="display:flex;"><span>...
 </span></span></code></pre></div><h2 id="generating-visualizations">Generating Visualizations</h2>
@@ -583,15 +583,15 @@ The recursion crate does the same thing for recursive data structures. This post
             <ul>
               
               
+                <li><a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a></li>
+              
+                <li><a href="/posts/proptest-swarms/">Hardening Codebases Against Agent Swarms</a></li>
+              
                 <li><a href="/posts/agents-and-property-tests/">Property Testing with Agent Swarms</a></li>
               
                 <li><a href="/posts/exomonad/">ExoMonad</a></li>
               
                 <li><a href="/posts/tidepool/">Tidepool</a></li>
-              
-                <li><a href="/posts/detect/">Detect: a readable alternative to find/exec/grep</a></li>
-              
-                <li><a href="/posts/rust_schemes_3/">Single Pass Recursion in Rust</a></li>
               
             </ul>
           
@@ -656,7 +656,7 @@ The recursion crate does the same thing for recursive data structures. This post
         </p>
         
         <p class="credits theme-by text-muted">
-          <a href="https://gohugo.io">Hugo v0.147.8</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
           
         </p>
       </div>

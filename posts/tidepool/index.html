@@ -96,7 +96,7 @@
   <meta name="twitter:card" content="summary" />
 
   <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
-  <meta name="generator" content="Hugo 0.147.8">
+  <meta name="generator" content="Hugo 0.163.3">
   <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
@@ -260,7 +260,7 @@
 <p>Pipeline: GHC compiles Haskell to Core (GHC&rsquo;s intermediate representation) → serialized to CBOR → Cranelift JIT-compiles to native code with full laziness, tail call optimization, and a copying GC. Binaries have zero runtime dependency on Haskell infrastructure.</p>
 <details>
 <summary>Minimal working example</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#75715e">#[derive(FromCore)]</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#75715e">#[derive(FromCore)]</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">enum</span> <span style="color:#a6e22e">ConsoleReq</span> {
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">#[core(name = </span><span style="color:#e6db74">&#34;Emit&#34;</span><span style="color:#75715e">)]</span>
 </span></span><span style="display:flex;"><span>    Emit(String),
@@ -320,7 +320,7 @@
 <p>Here are a few examples of what it can do:</p>
 <h3 id="sequencing-monadic-effects">Sequencing monadic effects</h3>
 <p>Each effect operation is a monadic action. Chain them with do-notation — read files, run shell commands, query a KV store, all in one program:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">content</span> <span style="color:#f92672">&lt;-</span> fsRead <span style="color:#e6db74">&#34;Cargo.toml&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">content</span> <span style="color:#f92672">&lt;-</span> fsRead <span style="color:#e6db74">&#34;Cargo.toml&#34;</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> lineCount <span style="color:#f92672">=</span> len (lines content)
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">say</span> (<span style="color:#e6db74">&#34;Cargo.toml has &#34;</span> <span style="color:#f92672">&lt;&gt;</span> pack (show lineCount) <span style="color:#f92672">&lt;&gt;</span> <span style="color:#e6db74">&#34; lines&#34;</span>)
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">pure</span> lineCount
@@ -330,25 +330,25 @@ Cargo.toml has 29 lines
 ## Result
 29
 </code></pre><p>A more involved example — glob for files, gather metadata, return structured JSON. One eval replaces many tool calls:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">files</span> <span style="color:#f92672">&lt;-</span> fsGlob <span style="color:#e6db74">&#34;tidepool-*/Cargo.toml&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">files</span> <span style="color:#f92672">&lt;-</span> fsGlob <span style="color:#e6db74">&#34;tidepool-*/Cargo.toml&#34;</span>
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">sizes</span> <span style="color:#f92672">&lt;-</span> mapM (<span style="color:#a6e22e">\</span>f <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">do</span>
 </span></span><span style="display:flex;"><span>  (sz, <span style="color:#66d9ef">_</span>, <span style="color:#66d9ef">_</span>) <span style="color:#f92672">&lt;-</span> fsMetadata f
 </span></span><span style="display:flex;"><span>  pure (object [<span style="color:#e6db74">&#34;file&#34;</span> <span style="color:#f92672">.=</span> f, <span style="color:#e6db74">&#34;bytes&#34;</span> <span style="color:#f92672">.=</span> sz])) files
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">pure</span> (toJSON sizes)
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>[
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>[
 </span></span><span style="display:flex;"><span>  {<span style="color:#f92672">&#34;bytes&#34;</span>: <span style="color:#ae81ff">482</span>, <span style="color:#f92672">&#34;file&#34;</span>: <span style="color:#e6db74">&#34;tidepool-bridge/Cargo.toml&#34;</span>},
 </span></span><span style="display:flex;"><span>  {<span style="color:#f92672">&#34;bytes&#34;</span>: <span style="color:#ae81ff">921</span>, <span style="color:#f92672">&#34;file&#34;</span>: <span style="color:#e6db74">&#34;tidepool-codegen/Cargo.toml&#34;</span>},
 </span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">...</span>
 </span></span><span style="display:flex;"><span>]
 </span></span></code></pre></div><h3 id="free-pagination-via-continuation">Free pagination via continuation</h3>
 <p>When a return value is too large for the context window, the server automatically truncates it in a tree-structure-aware way. Arrays get their tails replaced with stubs; objects get large fields replaced. The truncated result is returned as a suspended continuation — the LLM can resume with a stub ID to drill into the elided subtree:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">files</span> <span style="color:#f92672">&lt;-</span> fsGlob <span style="color:#e6db74">&#34;tidepool-*/src/**/*.rs&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#a6e22e">files</span> <span style="color:#f92672">&lt;-</span> fsGlob <span style="color:#e6db74">&#34;tidepool-*/src/**/*.rs&#34;</span>
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">sizes</span> <span style="color:#f92672">&lt;-</span> mapM (<span style="color:#a6e22e">\</span>f <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">do</span>
 </span></span><span style="display:flex;"><span>  (sz, <span style="color:#66d9ef">_</span>, <span style="color:#66d9ef">_</span>) <span style="color:#f92672">&lt;-</span> fsMetadata f
 </span></span><span style="display:flex;"><span>  pure (object [<span style="color:#e6db74">&#34;file&#34;</span> <span style="color:#f92672">.=</span> f, <span style="color:#e6db74">&#34;bytes&#34;</span> <span style="color:#f92672">.=</span> sz])) files
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">pure</span> (toJSON sizes)
 </span></span></code></pre></div><p>The result is an 84-element array. Too large — so the server returns the first 8 elements inline and stubs the rest:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>[
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>[
 </span></span><span style="display:flex;"><span>  {<span style="color:#f92672">&#34;bytes&#34;</span>: <span style="color:#ae81ff">2073</span>, <span style="color:#f92672">&#34;file&#34;</span>: <span style="color:#e6db74">&#34;tidepool-bridge/src/error.rs&#34;</span>},
 </span></span><span style="display:flex;"><span>  {<span style="color:#f92672">&#34;bytes&#34;</span>: <span style="color:#ae81ff">34539</span>, <span style="color:#f92672">&#34;file&#34;</span>: <span style="color:#e6db74">&#34;tidepool-bridge/src/impls.rs&#34;</span>},
 </span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">...</span>
@@ -359,7 +359,7 @@ Cargo.toml has 29 lines
 <p>This is &ldquo;free&rdquo; in two senses: the user code doesn&rsquo;t implement it, and it works on any JSON shape — nested objects, arrays of arrays, mixed structures. The truncation walks the Value tree and makes local decisions about what to stub based on a character budget.</p>
 <h3 id="complex-effect-sequences">Complex effect sequences</h3>
 <p>Combine structural code search (ast-grep), file I/O, LLM classification, and persistent state in one program:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#75715e">-- Find all struct definitions in the codegen crate</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-haskell" data-lang="haskell"><span style="display:flex;"><span><span style="color:#75715e">-- Find all struct definitions in the codegen crate</span>
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">matches</span> <span style="color:#f92672">&lt;-</span> sgFind <span style="color:#66d9ef">Rust</span> <span style="color:#e6db74">&#34;struct $NAME { $$$FIELDS }&#34;</span>
 </span></span><span style="display:flex;"><span>                  [<span style="color:#e6db74">&#34;tidepool-codegen/src/&#34;</span>]
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> summary <span style="color:#f92672">=</span> map (<span style="color:#a6e22e">\</span>m <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">case</span> m <span style="color:#66d9ef">of</span>
@@ -483,15 +483,15 @@ Cargo.toml has 29 lines
             <ul>
               
               
+                <li><a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a></li>
+              
+                <li><a href="/posts/proptest-swarms/">Hardening Codebases Against Agent Swarms</a></li>
+              
                 <li><a href="/posts/agents-and-property-tests/">Property Testing with Agent Swarms</a></li>
               
                 <li><a href="/posts/claude-opus-cbrne-bypass/">How I Bypassed Claude Opus’s CBRN-E Safeguards</a></li>
               
                 <li><a href="/posts/alignment/">Developing Alignment in a Jailbroken LLM</a></li>
-              
-                <li><a href="/posts/gemini_jailbreak_retrospective/">Gemini Jailbreak Retrospective</a></li>
-              
-                <li><a href="/posts/exomonad/">ExoMonad</a></li>
               
             </ul>
           
@@ -556,7 +556,7 @@ Cargo.toml has 29 lines
         </p>
         
         <p class="credits theme-by text-muted">
-          <a href="https://gohugo.io">Hugo v0.147.8</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
           
         </p>
       </div>

@@ -3,27 +3,36 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://recursion.wtf/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://recursion.wtf/posts/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/llm/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://recursion.wtf/posts/agents-and-property-tests/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <loc>https://recursion.wtf/posts/maintainer-sympathy/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://recursion.wtf/posts/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/proptest/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/rust/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://recursion.wtf/tags/security/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/testing/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://recursion.wtf/posts/proptest-swarms/</loc>
+    <lastmod>2026-11-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://recursion.wtf/posts/agents-and-property-tests/</loc>
     <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/anthropic/</loc>
@@ -66,9 +75,6 @@
     <lastmod>2026-03-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/red-team/</loc>
-    <lastmod>2026-03-23T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://recursion.wtf/tags/security/</loc>
     <lastmod>2026-03-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://recursion.wtf/tags/agent-orchestration/</loc>

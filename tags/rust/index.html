@@ -44,7 +44,7 @@
   <meta name="twitter:card" content="summary" />
 
   <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
-  <meta name="generator" content="Hugo 0.147.8">
+  <meta name="generator" content="Hugo 0.163.3">
   <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
@@ -203,6 +203,124 @@
       <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
         
         <div class="posts-list">
+          
+            <article class="post-preview">
+    <a href="https://recursion.wtf/posts/maintainer-sympathy/">
+        <h2 class="post-title">Maintainer Sympathy</h2>
+        
+        
+        
+    </a>
+
+    <p class="post-meta">
+        <span class="post-meta">
+  
+  
+  <i class="fas fa-calendar"></i>&nbsp;Posted on November 28, 2026
+  
+  
+    &nbsp;|&nbsp;<i class="fas fa-clock"></i>&nbsp;4&nbsp;minutes
+  
+  
+    &nbsp;|&nbsp;<i class="fas fa-book"></i>&nbsp;693&nbsp;words
+  
+  
+    
+      &nbsp;|&nbsp;<i class="fas fa-user"></i>&nbsp;Inanna Malick
+    
+  
+  
+</span>
+
+
+    </p>
+    <div class="post-entry">
+        
+        <p>Once you start running <a href="/posts/proptest-swarms/">property-testing swarms</a> at scale, discovery stops being the bottleneck. The scarce resources are patch safety, maintainer patience, and your own reputation. This post is an attempt to distill the defender-side verification and reporting workflow I&rsquo;ve been using with my held-back vulnerability pipeline<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>.</p>
+        <a href="https://recursion.wtf/posts/maintainer-sympathy/" class="post-read-more">[Read More]</a>
+        
+    </div>
+
+    
+    <div class="blog-tags">
+        
+       
+       <a href="https://recursion.wtf/tags/rust/">rust</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/llm/">llm</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/testing/">testing</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/proptest/">proptest</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/security/">security</a>&nbsp;
+         
+    </div>
+    
+
+</article>
+          
+            <article class="post-preview">
+    <a href="https://recursion.wtf/posts/proptest-swarms/">
+        <h2 class="post-title">Hardening Codebases Against Agent Swarms</h2>
+        
+        
+        
+    </a>
+
+    <p class="post-meta">
+        <span class="post-meta">
+  
+  
+  <i class="fas fa-calendar"></i>&nbsp;Posted on November 27, 2026
+  
+  
+    &nbsp;|&nbsp;<i class="fas fa-clock"></i>&nbsp;4&nbsp;minutes
+  
+  
+    &nbsp;|&nbsp;<i class="fas fa-book"></i>&nbsp;711&nbsp;words
+  
+  
+    
+      &nbsp;|&nbsp;<i class="fas fa-user"></i>&nbsp;Inanna Malick
+    
+  
+  
+</span>
+
+
+    </p>
+    <div class="post-entry">
+        
+        <p>I&rsquo;ve been iterating on <a href="/posts/agents-and-property-tests/">property testing workflows leveraging agent swarms</a> over the last few months. This started as a correctness-focused set of techniques<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>, but has since grown into part of a vuln-finding pipeline that I&rsquo;ve been using to harvest maintainer-credited GitHub Security Advisories<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>.</p>
+<p>This post and <a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a> are a human-facing overview of the defender-side <a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/proptest-campaign/SKILL.md">proptest-campaign skill</a>, intended to help harden repositories against that pipeline (and, hopefully, against others like it)<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup>.</p>
+        <a href="https://recursion.wtf/posts/proptest-swarms/" class="post-read-more">[Read More]</a>
+        
+    </div>
+
+    
+    <div class="blog-tags">
+        
+       
+       <a href="https://recursion.wtf/tags/rust/">rust</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/llm/">llm</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/testing/">testing</a>&nbsp;
+        
+       
+       <a href="https://recursion.wtf/tags/proptest/">proptest</a>&nbsp;
+         
+    </div>
+    
+
+</article>
           
             <article class="post-preview">
     <a href="https://recursion.wtf/posts/agents-and-property-tests/">
@@ -431,7 +549,7 @@
 <p>I built <a href="https://crates.io/crates/detect">detect</a> because I was tired of looking up <code>find</code>/<code>grep</code>/<code>xargs</code> syntax on Stack Overflow every time I needed to search my filesystem in any nontrivial way. It&rsquo;s a Rust tool that uses a concise and readable expression language to build queries that output matching file paths.</p>
 <p>If you&rsquo;d like to follow along, run <code>cargo install detect</code> and try it yourself. You&rsquo;ll need the Rust toolchain, which you can install using <a href="https://rustup.rs/">rustup</a>.</p>
 <p>Here are some examples:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># every rust file modified in the last week that imports tokio _and_ serde (mean time: 179ms)</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># every rust file modified in the last week that imports tokio _and_ serde (mean time: 179ms)</span>
 </span></span><span style="display:flex;"><span>detect <span style="color:#e6db74">&#39;ext == rs
 </span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        &amp;&amp; content contains &#34;use tokio&#34;
 </span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        &amp;&amp; content contains &#34;use serde&#34;
@@ -713,73 +831,16 @@
 
 </article>
           
-            <article class="post-preview">
-    <a href="https://recursion.wtf/posts/transitive-frontier/">
-        <h2 class="post-title">Transitive Frontier</h2>
-        
-        
-        
-    </a>
-
-    <p class="post-meta">
-        <span class="post-meta">
-  
-  
-  <i class="fas fa-calendar"></i>&nbsp;Posted on December 30, 2020
-  
-  
-    &nbsp;|&nbsp;<i class="fas fa-clock"></i>&nbsp;7&nbsp;minutes
-  
-  
-    &nbsp;|&nbsp;<i class="fas fa-book"></i>&nbsp;1388&nbsp;words
-  
-  
-    
-      
-        &nbsp;|&nbsp;<i class="fas fa-user"></i>&nbsp;Inanna Malick
-      
-    
-  
-  
-</span>
-
-
-    </p>
-    <div class="post-entry">
-        
-        <h2 id="querying-cargo-dependency-dags-with-guppy">Querying Cargo Dependency DAGs with Guppy</h2>
-
-<link rel="stylesheet" href="https://recursion.wtf/css/hugo-easy-gallery.css" />
-<div class="box" >
-  <figure  itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">
-    <div class="img">
-      <img itemprop="thumbnail" src="/img/transitive_frontier/project_with_compat_transitive_frontier.svg" alt="dependency graph"/>
-    </div>
-    <a href="/img/transitive_frontier/project_with_compat_transitive_frontier.svg" itemprop="contentUrl"></a>
-  </figure>
-</div>
-
-<p><a href="https://crates.io/crates/guppy"><code>guppy</code></a> is a rust crate that provides tools for working with cargo dependency graphs using the <a href="https://crates.io/crates/petgraph"><code>petgraph</code></a> graph data structure crate. It&rsquo;s used by Facebook to audit a high-security subset of the cargo dependency graph for some of their more high-visibility projects. Treating the dependency graph resulting from a cargo build operation as a DAG lets us draw on the well-studied field of graph algorithms to answer complex questions about our build without resorting to ad-hoc traversals or re-implementation of common graph primitives.</p>
-<p>For my first project using <code>guppy</code>, I decided to build a tool to produce machine-readable summaries describing why some target dependency is included in a cargo workspace&rsquo;s build graph. My motivation was to support projects that are migrating from <code>futures 0.1</code> to <code>futures 0.3</code>. Many rust projects started using <code>futures 0.1</code> for their initial async implementation, and are still in the process of switching over to <code>futures 0.3</code>. If you&rsquo;re interested in learning more about the differences between the two packages, <a href="https://www.ncameron.org/blog/migrating-a-crate-from-futures-0-1-to-0-3/">this blog post by ncameron</a> is a great resource. Being able to easily generate machine-readable reports opens up new possibilities - for example, you could use the output of this tool to build a linter that asserts that no new transitive dependencies on <code>futures 0.1</code> are introduced into a workspace, to provide tooling-backed assurances that usage of <code>futures 0.1</code> only ever decreases.</p>
-        <a href="https://recursion.wtf/posts/transitive-frontier/" class="post-read-more">[Read More]</a>
-        
-    </div>
-
-    
-    <div class="blog-tags">
-        
-       
-       <a href="https://recursion.wtf/tags/guppy/">guppy</a>&nbsp;
-        
-       
-       <a href="https://recursion.wtf/tags/rust/">rust</a>&nbsp;
-         
-    </div>
-    
-
-</article>
-          
         </div>
+        
+          <ul class="pager main-pager">
+            
+            
+              <li class="next">
+                <a href="https://recursion.wtf/tags/rust/page/2/">Older Posts &rarr;</a>
+              </li>
+            
+          </ul>
         
       </div>
     </div>
@@ -824,7 +885,7 @@
         </p>
         
         <p class="credits theme-by text-muted">
-          <a href="https://gohugo.io">Hugo v0.147.8</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
           
         </p>
       </div>

@@ -96,7 +96,7 @@
   <meta name="twitter:card" content="summary" />
 
   <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
-  <meta name="generator" content="Hugo 0.147.8">
+  <meta name="generator" content="Hugo 0.163.3">
   <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
@@ -285,18 +285,18 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 </div>
 
 <p>The main entry point into <code>guppy</code> is the <code>PackageGraph</code>, which holds information about the dependency graph resulting from a cargo build operation (as generated via <code>cargo metadata</code>). Here&rsquo;s how to construct a <code>PackageGraph</code> instance for your workspace:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> cmd <span style="color:#f92672">=</span> MetadataCommand::new();
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> cmd <span style="color:#f92672">=</span> MetadataCommand::new();
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#66d9ef">let</span> Some(workspace) <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>opt.workspace {
 </span></span><span style="display:flex;"><span>    cmd.current_dir(workspace);
 </span></span><span style="display:flex;"><span>}
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_graph <span style="color:#f92672">=</span> PackageGraph::from_command(<span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> cmd)<span style="color:#f92672">?</span>;
 </span></span></code></pre></div><p>Next, let&rsquo;s construct a query to find all the packages that depend on <code>futures 0.1</code> in this package graph. You can find package ids in the output of <code>cargo metadata</code>, but the <code>transitive_frontier</code> tool supports providing a substring of the target package id for convenience.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> futures <span style="color:#f92672">=</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> futures <span style="color:#f92672">=</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#e6db74">&#34;futures 0.1.30 (registry+https://github.com/rust-lang/crates.io-index)&#34;</span>;
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> target_dependency <span style="color:#f92672">=</span> PackageId::new(futures);
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_query <span style="color:#f92672">=</span> package_graph.query_reverse(iter::once(id))<span style="color:#f92672">?</span>;
 </span></span></code></pre></div><p>After building a query, we resolve it, yielding a <code>PackageSet</code>. It&rsquo;s possible to add filters at this stage, to avoid traversing certain dependency edges.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_set <span style="color:#f92672">=</span> package_query.resolve();
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_set <span style="color:#f92672">=</span> package_query.resolve();
 </span></span></code></pre></div><p>After we&rsquo;ve constructed the query, we need to resolve it - this step is where we actually traverse edges to build a package set. Here we&rsquo;re just resolving every edge that the query matches, but <code>guppy</code> also supports resolving queries with a filter function, to allow for skipping some edges.</p>
 <p>Here&rsquo;s a visualization of the package set this query produces, with the reverse transitive dependencies of <code>futures 0.1</code> highlighted:</p>
 
@@ -323,11 +323,11 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 </div>
 
 <p>For this step, we need to traverse the set of edges included in the <code>PackageSet</code>. Since it&rsquo;s a <em>package</em> set, it only tracks packages, so what we&rsquo;re actually doing is iterating over every edge in the package graph for where <code>to</code> and <code>from</code> are members of the package set.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> frontier <span style="color:#f92672">=</span> HashMap::new();
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> frontier <span style="color:#f92672">=</span> HashMap::new();
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> link <span style="color:#66d9ef">in</span> package_set.links(DependencyDirection::Reverse) {
 </span></span><span style="display:flex;"><span>    <span style="color:#75715e">// != implements logical xor
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span> link.to().in_workspace() <span style="color:#f92672">!=</span> link.from().in_workspace() {
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> link.to().in_workspace() <span style="color:#f92672">!=</span> link.from().in_workspace() {
 </span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> entry <span style="color:#f92672">=</span> frontier
 </span></span><span style="display:flex;"><span>            .entry(link.from().name().to_string())
 </span></span><span style="display:flex;"><span>            .or_insert_with(Vec::new);
@@ -335,7 +335,7 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p>This code block iterates over every edge in the <code>PackageSet</code>, taking edges with one end inside the workspace and the other outside it and storing them in a <code>HashMap</code> keyed by the name of the package introducing the dependency, resulting in this output:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">frontier</span>]
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">capabilities-old</span> = [<span style="color:#e6db74">&#34;library_old 0.1.0&#34;</span>, <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>]
@@ -343,7 +343,7 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 </span></span></code></pre></div><p>You can reproduce this by running the following command in the <code>transitive_frontier</code> repo: <code>cargo run -- -p &quot;futures 0.1&quot; -- example_workspaces/project</code>. This example, and those that will follow, highlight snippets of code similar to those used to implement the functionality of the <code>transitive_frontier</code> tool.</p>
 <h3 id="ignoring-packages">Ignoring Packages</h3>
 <p>In a real project that&rsquo;s still migrating off <code>futures 0.1</code> usage, <code>futures 0.3</code> would likely be compiled with the <code>compat</code> feature enabled, to better support interop. <code>example_packages/project_with_compat</code> provides an example of this. Let&rsquo;s take a look at the transitive frontier for <code>futures 0.1</code> for that workspace, via <code>cargo run -- -p &quot;futures 0.1&quot; -- example_workspaces/project_with_compat</code>:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">frontier</span>]
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">capabilities-old</span> = [<span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>, <span style="color:#e6db74">&#34;library_old 0.1.0&#34;</span>]
@@ -362,10 +362,10 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 </div>
 
 <p>To solve this issue, we&rsquo;re going to have to skip some edges:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_set <span style="color:#f92672">=</span> package_query
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">let</span> package_set <span style="color:#f92672">=</span> package_query
 </span></span><span style="display:flex;"><span>      .resolve_with_fn(<span style="color:#f92672">|</span>_, link<span style="color:#f92672">|</span> <span style="color:#f92672">!</span>opt.skip.iter().any(<span style="color:#f92672">|</span>s<span style="color:#f92672">|</span> link.to().id().repr().contains(s)));
 </span></span></code></pre></div><p>This code block takes a provided list of substrings to ignore and skips edges to any package with an id containing an ignored substring. Let&rsquo;s try regenerating the transitive frontier with that enabled, via <code>cargo run -- -p &quot;futures 0.1&quot; --skip &quot;futures-util&quot; -- example_workspaces/project_with_compat</code>:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30 (registry+https://github.com/rust-lang/crates.io-index)&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">target_dependency</span> = <span style="color:#e6db74">&#34;futures 0.1.30 (registry+https://github.com/rust-lang/crates.io-index)&#34;</span>
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">frontier</span>]
 </span></span><span style="display:flex;"><span><span style="color:#a6e22e">capabilities-old</span> = [<span style="color:#e6db74">&#34;library_old 0.1.0&#34;</span>, <span style="color:#e6db74">&#34;futures 0.1.30&#34;</span>]
@@ -390,18 +390,18 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
 <ul>
 <li>Find the transitive frontier for <code>futures 0.1</code> for a workspace and output TOML:</li>
 </ul>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
-</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>                    -f toml -- ~/target/dir &gt; summary.toml
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>                    -f toml -- ~/target/dir &gt; summary.toml
 </span></span></code></pre></div><ul>
 <li>Find the transitive frontier for <code>futures 0.1</code> for a workspace and output JSON:</li>
 </ul>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
-</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>                    -f json -- ~/target/dir &gt; summary.json
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>                    -f json -- ~/target/dir &gt; summary.json
 </span></span></code></pre></div><ul>
 <li>Find the transitive frontier for <code>futures 0.1</code> for a workspace and output HTML:</li>
 </ul>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
-</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>                    -f html -- ~/target/dir &gt; summary.html
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:2;-o-tab-size:2;tab-size:2;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>transitive_frontier -p <span style="color:#e6db74">&#34;futures 0.1&#34;</span> --skip <span style="color:#e6db74">&#34;futures-util&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>                    -f html -- ~/target/dir &gt; summary.html
 </span></span></code></pre></div><!-- snippets: -->
 <!-- ## Implementation -->
 <!-- My initial plan was to output graphviz dot files showing the entire reverse transitive dependency graph, but when run against an IRL project the resulting graph had too many nodes and edges to be readable. To produce a usable artifact I'd have to find a way to reduce the size of the output. I spent some time using different dependency graph combinators in guppy to omit edges and nodes that were less relevant, but the output was still too large to easily visualize. Eventually, I decided to only look at the places in the graph where a dependency on the futures 0.1 was introduced into the cargo workspace - edges with one end inside the workspace and the other outside it. This reduced the size of the report down to something manageable, even for large workspaces with nontrivial complexity. -->
@@ -484,15 +484,15 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
             <ul>
               
               
+                <li><a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a></li>
+              
+                <li><a href="/posts/proptest-swarms/">Hardening Codebases Against Agent Swarms</a></li>
+              
                 <li><a href="/posts/agents-and-property-tests/">Property Testing with Agent Swarms</a></li>
               
                 <li><a href="/posts/exomonad/">ExoMonad</a></li>
               
                 <li><a href="/posts/tidepool/">Tidepool</a></li>
-              
-                <li><a href="/posts/detect/">Detect: a readable alternative to find/exec/grep</a></li>
-              
-                <li><a href="/posts/recursion_lib_intro/">Recursion: a quick introduction</a></li>
               
             </ul>
           
@@ -553,7 +553,7 @@ I decided to focus on the <em>workspace frontier</em>, which I&rsquo;ve defined 
         </p>
         
         <p class="credits theme-by text-muted">
-          <a href="https://gohugo.io">Hugo v0.147.8</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
           
         </p>
       </div>

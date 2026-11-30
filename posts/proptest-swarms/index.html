@@ -1,0 +1,485 @@
+
+
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="http://schema.org/WebPage">
+  <head>
+    
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+ 
+
+
+      <title>Hardening Codebases Against Agent Swarms - Inanna Malick</title>
+
+  <meta name="description" content="Trading per-pass LLM code reading for scenario generators, splitting subagent roles to curb reward hacking, and locking down mundane invariant bugs.">
+  <meta name="author" content="Inanna Malick"/><script type="application/ld+json">
+{
+    "@context": "http://schema.org",
+    "@type": "WebSite",
+    "name": "Inanna Malick",
+    
+    "url": "https:\/\/recursion.wtf\/"
+}
+</script><script type="application/ld+json">
+{
+  "@context": "http://schema.org",
+  "@type": "Organization",
+  "name": "Inanna Malick",
+  "url": "https:\/\/recursion.wtf\/"
+  
+  , "logo": "https:\/\/recursion.wtf\/img\/avatar-icon.png"
+  
+  
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "http://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@id": "https:\/\/recursion.wtf\/",
+          "name": "home"
+        }
+    },{
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@id": "https:\/\/recursion.wtf\/posts\/proptest-swarms\/",
+          "name": "Hardening codebases against agent swarms"
+        }
+    }]
+}
+</script><script type="application/ld+json">
+{
+  "@context": "http://schema.org",
+  "@type": "Article",
+  "author": {
+    "name" : "Inanna Malick"
+  },
+  "headline": "Hardening Codebases Against Agent Swarms",
+  "description" : "Trading per-pass LLM code reading for scenario generators, splitting subagent roles to curb reward hacking, and locking down mundane invariant bugs.",
+  "inLanguage" : "en",
+  "wordCount":  711 ,
+  "datePublished" : "2026-11-27T00:00:00\u002b00:00",
+  "dateModified" : "2026-11-27T00:00:00\u002b00:00",
+  "image" : "https:\/\/recursion.wtf\/img\/avatar-icon.png",
+  "keywords" : [ "rust, llm, testing, proptest" ],
+  "mainEntityOfPage" : "https:\/\/recursion.wtf\/posts\/proptest-swarms\/",
+  "publisher" : {
+    "@type": "Organization",
+    "name" : "https:\/\/recursion.wtf\/",
+    "logo" : {
+        "@type" : "ImageObject",
+        "url" : "https:\/\/recursion.wtf\/img\/avatar-icon.png",
+        "height" :  60 ,
+        "width" :  60
+    }
+  }
+}
+</script>
+
+
+<meta property="og:title" content="Hardening Codebases Against Agent Swarms" />
+<meta property="og:description" content="Trading per-pass LLM code reading for scenario generators, splitting subagent roles to curb reward hacking, and locking down mundane invariant bugs.">
+<meta property="og:url" content="https://recursion.wtf/posts/proptest-swarms/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Inanna Malick" />
+
+  <meta name="twitter:title" content="Hardening Codebases Against Agent Swarms" />
+  <meta name="twitter:description" content="Trading per-pass LLM code reading for scenario generators, splitting subagent roles to curb reward hacking, and locking down mundane invariant bugs.">
+  <meta name="twitter:card" content="summary" />
+
+  <link href='https://recursion.wtf/img/favicon.ico' rel='icon' type='image/x-icon'/>
+  <meta name="generator" content="Hugo 0.163.3">
+  <link rel="alternate" href="https://recursion.wtf/index.xml" type="application/rss+xml" title="Inanna Malick"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.css" integrity="sha384-3UiQGuEI4TTMaFmGIZumfRPtfKQ3trwQE2JgosJxCnGmQpL/lJdjpcHkaaFwHlcI" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" integrity="sha384-h/hnnw1Bi4nbpD6kE7nYfCXzovi622sY5WBxww8ARKwpdLj5kUWjRuyiXaD1U2JT" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/main.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800" /><link rel="stylesheet" href="https://recursion.wtf/css/syntax.css" /><link rel="stylesheet" href="https://recursion.wtf/css/codeblock.css" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.2/photoswipe.min.css" integrity="sha384-h/L2W9KefUClHWaty3SLE5F/qvc4djlyR4qY3NUV5HGQBBW7stbcfff1+I/vmsHh" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.2/default-skin/default-skin.min.css" integrity="sha384-iD0dNku6PYSIQLyfTOpB06F2KCZJAKLOThS5HRe8b3ibhdEQ6eKsFf/EeFxdOt5R" crossorigin="anonymous"><link rel="stylesheet" href="https://recursion.wtf/css/style.css">
+
+
+<script async src="https://relay.inanna-c38.workers.dev/js/script.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init({
+    endpoint: "https://relay.inanna-c38.workers.dev/api/event"
+  })
+</script>
+
+  </head>
+  <body>
+    <nav class="navbar navbar-default navbar-fixed-top navbar-custom">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#main-navbar">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="https://recursion.wtf/">Inanna Malick</a>
+    </div>
+
+    <div class="collapse navbar-collapse" id="main-navbar">
+      <ul class="nav navbar-nav navbar-right">
+        
+          
+            <li>
+              <a title="Contact Me" href="/page/about/">Contact Me</a>
+            </li>
+          
+        
+          
+            <li>
+              <a title="Tags" href="/tags">Tags</a>
+            </li>
+          
+        
+
+        
+
+        
+      </ul>
+    </div>
+
+    
+      <div class="avatar-container">
+        <div class="avatar-img-border">
+          <a title="Inanna Malick" href="https://recursion.wtf/">
+            <img class="avatar-img" src="https://recursion.wtf/img/avatar-icon.png" alt="Inanna Malick" />
+           
+          </a>
+        </div>
+      </div>
+    
+
+  </div>
+</nav>
+
+
+
+
+    
+
+
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+<div class="pswp__bg"></div>
+
+<div class="pswp__scroll-wrap">
+    
+    <div class="pswp__container">
+      <div class="pswp__item"></div>
+      <div class="pswp__item"></div>
+      <div class="pswp__item"></div>
+    </div>
+    
+    <div class="pswp__ui pswp__ui--hidden">
+    <div class="pswp__top-bar">
+      
+      <div class="pswp__counter"></div>
+      <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+      <button class="pswp__button pswp__button--share" title="Share"></button>
+      <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+      <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+      
+      
+      <div class="pswp__preloader">
+        <div class="pswp__preloader__icn">
+          <div class="pswp__preloader__cut">
+            <div class="pswp__preloader__donut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+      <div class="pswp__share-tooltip"></div>
+    </div>
+    <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+    </button>
+    <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+    </button>
+    <div class="pswp__caption">
+      <div class="pswp__caption__center"></div>
+    </div>
+    </div>
+    </div>
+</div>
+
+
+  
+  
+  
+
+
+
+
+
+
+  
+
+  <header class="header-section ">
+    
+    
+    <div class="intro-header no-img">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+            <div class="posts-heading">
+              
+                <h1>Hardening Codebases Against Agent Swarms</h1>
+              
+              
+                <hr class="small">
+              
+              
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  </header>
+
+
+    
+<div class="container" role="main">
+  <div class="row">
+    <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+      <article role="main" class="blog-post">
+        <p>I&rsquo;ve been iterating on <a href="/posts/agents-and-property-tests/">property testing workflows leveraging agent swarms</a> over the last few months. This started as a correctness-focused set of techniques<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>, but has since grown into part of a vuln-finding pipeline that I&rsquo;ve been using to harvest maintainer-credited GitHub Security Advisories<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>.</p>
+<p>This post and <a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a> are a human-facing overview of the defender-side <a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/proptest-campaign/SKILL.md">proptest-campaign skill</a>, intended to help harden repositories against that pipeline (and, hopefully, against others like it)<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup>.</p>
+<h3 id="spend-tokens-on-scenario-generators-not-llm-analysis">Spend tokens on scenario generators, not LLM analysis</h3>
+<p>Having models read code directly to hunt for bugs burns tokens on every analysis pass.</p>
+<p>Instead, I suggest spending those tokens to build property-testing suites that can exercise millions of generated scenarios, trading expensive inference for CPU and RAM. This is used at scale for correctness-critical code like <a href="https://dropbox.tech/infrastructure/-testing-our-new-sync-engine">Dropbox&rsquo;s file tree synchronization layer</a>, where I used to work. Before agents it was viable but time-consuming; in 2026 you can just spin up a swarm to build property-testing suites for defense in depth<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</p>
+<h3 id="lock-down-the-correctness-bugs-advisories-are-built-from">Lock down the correctness bugs advisories are built from</h3>
+<p>Put specification, code reading, and testing in one context window and you hit a principal–agent problem: the model wants to prove it did a good job, so it takes the shortest path to a passing test. Splitting roles realigns incentives and makes reward hacking harder<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>.</p>
+<p>Worse, prompting an agent to &ldquo;hunt security vulnerabilities&rdquo; reliably degrades its engineering judgment<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup>. &ldquo;Vulnerability&rdquo; encourages storytelling; down in the code, multi-step advisories are built from mundane broken invariants.</p>
+<p>For example: let&rsquo;s say one module emits legal unnormalized paths assuming downstream code cleans them up; the next skips normalization assuming upstream already ran it—both unit suites pass green in isolation, neither looks like a security bug on its own, but chaining them crosses a trust boundary. These are the atomic components that CVE-worthy chains can be composed from.</p>
+<p>These public defender skills won&rsquo;t hand you those chains, but they will help you lock down the atomic pieces CVEs are made of.</p>
+<h3 id="do-i-need-cyber-access-to-run-this">Do I need cyber access to run this?</h3>
+<p>No.</p>
+<p>Defender-side hardening work shouldn&rsquo;t require gated <a href="https://openai.com/index/trusted-access-for-cyber/">cyber access</a>, so I&rsquo;ve iterated on these skills over multiple rounds of repository sweeps in Codex (using Astra and Sol models) to minimize false-positive cybersecurity API blocks.</p>
+<p>Framing tasks around local correctness invariants—and splitting the work across narrow subagent context windows—keeps benign defender sweeps from accumulating sprawling transcripts that trip false-positive API classifiers.</p>
+<p>For models that do have cybersecurity-capable access, I&rsquo;ve segmented the sanitizer, LangSec, and patch-variant material into a separate <a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/proptest-campaign/references/security-surfaces.md">security-surfaces</a> reference that standard models are instructed not to read.</p>
+<p>All of the skills live in <a href="https://github.com/inanna-malick/agent-skills">agent-skills</a>. Once the test suite starts handing you counterexamples, <a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a> covers routing them to maintainers.</p>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>Merged correctness fixes span <a href="https://github.com/prometheus/prometheus/pulls?q=is%3Apr+is%3Amerged+author%3Ainanna-malick">Prometheus</a>, <a href="https://github.com/astral-sh/uv/pulls?q=is%3Apr+is%3Amerged+author%3Ainanna-malick">uv</a>, <a href="https://github.com/apollographql/router/pulls?q=is%3Apr+is%3Amerged+author%3Ainanna-apollo">Apollo Router</a>, <a href="https://github.com/spinel-coop/rv/pulls?q=is%3Apr+is%3Amerged+author%3Ainanna-malick">rv</a>, and an upstream-landed fix in <a href="https://github.com/openai/codex/issues/51878#issuecomment-6110608305">OpenAI Codex</a>. Engineers at <a href="https://github.com/KittyCAD/modeling-app/pull/14396">KittyCAD</a> also pointed the October skill at their IndexedDB sync layer, and five stateful persistence and concurrency fixes shipped in Boutique 3.1.0 under the release title <a href="https://github.com/mergesort/Boutique/releases/tag/3.1.0"><em>&ldquo;So, AI is good.&rdquo;</em></a>&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p>Ten advisories have cleared upstream release so far across <a href="https://github.com/traefik/traefik/security/advisories/GHSA-ccgh-9g52-6vwg">Traefik</a>, <a href="https://github.com/nats-io/nats-server/security/advisories/GHSA-7mrx-vpq7-fhmp">NATS</a>, <a href="https://github.com/nextest-rs/nextest/security/advisories/GHSA-vc25-qg58-w57c">cargo-nextest</a>, <a href="https://github.com/nuxt/nuxt/security/advisories/GHSA-jxc9-w3j6-pwp2">Nuxt</a>, Twig <a href="https://github.com/twigphp/Twig/security/advisories/GHSA-567w-cx2v-jc85">1</a> and <a href="https://github.com/twigphp/Twig/security/advisories/GHSA-ccrc-gqhf-3cxc">2</a>, FrankenPHP <a href="https://github.com/php/frankenphp/security/advisories/GHSA-8386-64gm-3m8q">1</a> and <a href="https://github.com/php/frankenphp/security/advisories/GHSA-x6j6-qv7w-fq3c">2</a>, <a href="https://github.com/CycloneDX/cdxgen/security/advisories/GHSA-c6q7-gww9-hr98">cdxgen</a>, and <a href="https://github.com/jhaals/yopass/security/advisories/GHSA-4v9j-h5v5-4vjw">yopass</a>. Roughly another ten confirmed issues from the same runs are moving through upstream release queues.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:3">
+<p>The skill files themselves are dense specifications written for frontier agents rather than human skimming; these two posts stick to outcomes and structure, and leave reading the fine print to your model.&#160;<a href="#fnref:3" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:4">
+<p>For other industrial examples alongside Dropbox, see AWS S3&rsquo;s <a href="https://www.amazon.science/publications/using-lightweight-formal-methods-to-validate-a-key-value-storage-node-in-amazon-s3">lightweight formal methods on ShardStore</a> (SOSP 2021) and FoundationDB&rsquo;s <a href="https://www.foundationdb.org/files/fdb-paper.pdf">deterministic simulation testing</a> (SIGMOD 2021). On agents synthesizing property suites at ecosystem scale, see <a href="https://arxiv.org/abs/2510.09907">Agentic Property-Based Testing: Finding Bugs Across the Python Ecosystem</a>.&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:5">
+<p>On coding agents shortcutting or tampering with tests when code and evaluation share one loop, see <a href="https://arxiv.org/abs/2510.20270">ImpossibleBench: Measuring LLMs&rsquo; Propensity of Exploiting Test Cases</a>, METR&rsquo;s <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/">Recent Frontier Models Are Reward Hacking</a>, and Anthropic&rsquo;s <a href="https://arxiv.org/abs/2511.18397">Natural Emergent Misalignment from Reward Hacking in Production RL</a>.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:6">
+<p>Hand an unsteered model a <code>High / Medium / Low</code> vulnerability template and it will happily write three paragraphs of multi-tenant spy fiction to promote an ordinary caller bug, while throwing away quiet partial-rollback glitches because they don&rsquo;t crash on their own. See <a href="https://arxiv.org/abs/2602.06687">Why You Can&rsquo;t Trust the Reasoning in LLM-Generated Vulnerability Reports</a> and Daniel Stenberg on AI reports <a href="https://daniel.haxx.se/blog/2026/10/22/ignore-the-slop/">blurring ordinary bugs into sprawling vulnerability writeups</a>.&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+
+        
+          <div class="blog-tags">
+            
+              
+              <a href="https://recursion.wtf/tags/rust/">rust</a>&nbsp;
+            
+              
+              <a href="https://recursion.wtf/tags/llm/">llm</a>&nbsp;
+            
+              
+              <a href="https://recursion.wtf/tags/testing/">testing</a>&nbsp;
+            
+              
+              <a href="https://recursion.wtf/tags/proptest/">proptest</a>&nbsp;
+            
+          </div>
+        
+
+        
+            <hr/>
+            <section id="social-share">
+              <div class="list-inline footer-links">
+                
+
+<div class="share-box" aria-hidden="true">
+    <ul class="share">
+      
+      <li>
+        <a href="//twitter.com/share?url=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f&amp;text=Hardening%20Codebases%20Against%20Agent%20Swarms&amp;via=" target="_blank" title="Share on Twitter">
+          <i class="fab fa-twitter"></i>
+        </a>
+      </li>
+  
+      
+      <li>
+        <a href="//www.facebook.com/sharer/sharer.php?u=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f" target="_blank" title="Share on Facebook">
+          <i class="fab fa-facebook"></i>
+        </a>
+      </li>
+  
+      
+      <li>
+        <a href="//reddit.com/submit?url=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f&amp;title=Hardening%20Codebases%20Against%20Agent%20Swarms" target="_blank" title="Share on Reddit">
+          <i class="fab fa-reddit"></i>
+        </a>
+      </li>
+  
+      
+      <li>
+        <a href="//www.linkedin.com/shareArticle?url=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f&amp;title=Hardening%20Codebases%20Against%20Agent%20Swarms" target="_blank" title="Share on LinkedIn">
+          <i class="fab fa-linkedin"></i>
+        </a>
+      </li>
+  
+      
+      <li>
+        <a href="//www.stumbleupon.com/submit?url=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f&amp;title=Hardening%20Codebases%20Against%20Agent%20Swarms" target="_blank" title="Share on StumbleUpon">
+          <i class="fab fa-stumbleupon"></i>
+        </a>
+      </li>
+  
+      
+      <li>
+        <a href="//www.pinterest.com/pin/create/button/?url=https%3a%2f%2frecursion.wtf%2fposts%2fproptest-swarms%2f&amp;description=Hardening%20Codebases%20Against%20Agent%20Swarms" target="_blank" title="Share on Pinterest">
+          <i class="fab fa-pinterest"></i>
+        </a>
+      </li>
+    </ul>
+  </div>
+  
+
+              </div>
+            </section>
+        
+
+        
+          
+          
+          
+            
+            
+              
+                
+              
+            
+              
+                
+              
+            
+          
+          
+            <h4 class="see-also">See also</h4>
+            <ul>
+              
+              
+                <li><a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a></li>
+              
+                <li><a href="/posts/agents-and-property-tests/">Property Testing with Agent Swarms</a></li>
+              
+            </ul>
+          
+        
+      </article>
+
+      
+        <ul class="pager blog-pager">
+          
+            <li class="previous">
+              <a href="https://recursion.wtf/posts/agents-and-property-tests/" data-toggle="tooltip" data-placement="top" title="Property Testing with Agent Swarms">&larr; Previous Post</a>
+            </li>
+          
+          
+            <li class="next">
+              <a href="https://recursion.wtf/posts/maintainer-sympathy/" data-toggle="tooltip" data-placement="top" title="Maintainer Sympathy">Next Post &rarr;</a>
+            </li>
+          
+        </ul>
+      
+
+
+      
+      
+      
+      
+      
+        
+      
+
+    </div>
+  </div>
+</div>
+
+      <footer>
+  <div class="container">
+    
+    <div class="row">
+      <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
+        <ul class="list-inline text-center footer-links">
+          
+          
+          
+          
+        </ul>
+        <p class="credits copyright text-muted">
+          
+            
+              <a href="https://recursion.wtf/">Inanna Malick</a>
+            
+          
+
+          &nbsp;&bull;&nbsp;&copy;
+          
+            2026
+          
+
+          
+            &nbsp;&bull;&nbsp;
+            <a href="https://recursion.wtf/">Inanna Malick</a>
+          
+        </p>
+        
+        <p class="credits theme-by text-muted">
+          <a href="https://gohugo.io">Hugo v0.163.3</a> powered &nbsp;&bull;&nbsp; Theme <a href="https://github.com/halogenica/beautifulhugo">Beautiful Hugo</a> adapted from <a href="https://deanattali.com/beautiful-jekyll/">Beautiful Jekyll</a>
+          
+        </p>
+      </div>
+    </div>
+  </div>
+</footer><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/katex.min.js" integrity="sha384-G0zcxDFp5LWZtDuRMnBkk3EphCK1lhEf4UEyEM693ka574TZGwo4IWwS6QLzM/2t" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.7/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.slim.min.js" integrity="sha384-w5y/xIeYixWvfM+A1cEbmHPURnvyqmVg5eVENruEdDjcyRLUSNej7512JQGspFUr" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
+
+<script src="https://recursion.wtf/js/main.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.2/photoswipe.min.js" integrity="sha384-QELNnmcmU8IR9ZAykt67vGr9/rZJdHbiWi64V88fCPaOohUlHCqUD/unNN0BXSqy" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.2/photoswipe-ui-default.min.js" integrity="sha384-m67o7SkQ1ALzKZIFh4CiTA8tmadaujiTa9Vu+nqPSwDOqHrDmxLezTdFln8077+q" crossorigin="anonymous"></script><script src="https://recursion.wtf/js/load-photoswipe.js"></script>
+
+
+
+
+
+
+
+
+
+
+    
+  </body>
+</html>
+

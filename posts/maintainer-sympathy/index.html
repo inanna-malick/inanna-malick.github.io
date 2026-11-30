@@ -65,7 +65,7 @@
   "headline": "Maintainer Sympathy",
   "description" : "Closing whole bug surfaces, drafting minimal counterexamples from a fresh context, and trying to disprove findings locally.",
   "inLanguage" : "en",
-  "wordCount":  693 ,
+  "wordCount":  768 ,
   "datePublished" : "2026-11-28T00:00:00\u002b00:00",
   "dateModified" : "2026-11-28T00:00:00\u002b00:00",
   "image" : "https:\/\/recursion.wtf\/img\/avatar-icon.png",
@@ -263,9 +263,10 @@
 <h3 id="draft-the-report-in-a-fresh-context-not-the-debugging-session">Draft the report in a fresh context, not the debugging session</h3>
 <p>Ask a forty-turn debugging session to polish itself into an issue or pull request and it writes like a student showing its work for partial credit—seventy-line writeups of ruled-out hunches and CYA checklist sign-offs<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>.</p>
 <p><a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/write-reports/SKILL.md">write-reports</a> keeps raw investigation logs on disk and drafts the outward report in a fresh context from the minimal repro, using the project&rsquo;s native terminology. Putting a passing call right above the failing one—varying a single input on published APIs—lets a maintainer see valid setup and the broken guarantee at a glance.</p>
+<p>Projects draw the line between a normal bug and a security advisory differently, so the coordinator reads a repo&rsquo;s docs, threat model, and <code>SECURITY.md</code> up front to unroll repo-specific classification and reporting skills<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup>.</p>
 <h3 id="try-to-disprove-your-own-finding-before-filing">Try to disprove your own finding before filing</h3>
 <p>Showing up in an unfamiliar codebase means flagging upfront that you aren&rsquo;t a domain expert. I&rsquo;ve found that running a best-effort approximation of its maintainers&rsquo; triage pipeline helps build credibility.</p>
-<p>For this, I like to use another model family—usually DeepSeek—heavily prompted towards skepticism<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup>, and iterate against that maintainer-facing draft until it can reproduce every finding cold and confirm the claims match<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup>. False positives drop out locally, and the drafts that survive regularly carry straight into published advisories.</p>
+<p>For this, I like to use another model family—usually DeepSeek—heavily prompted towards skepticism<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup>, and iterate against that maintainer-facing draft until it can reproduce every finding cold and confirm the claims match<sup id="fnref:8"><a href="#fn:8" class="footnote-ref" role="doc-noteref">8</a></sup>. False positives drop out locally, and the drafts that survive regularly carry straight into published advisories.</p>
 <div class="footnotes" role="doc-endnotes">
 <hr>
 <ol>
@@ -285,10 +286,13 @@
 <p>See <a href="https://arxiv.org/abs/2505.06120">LLMs Get Lost In Multi-Turn Conversation</a> and Saito et al. on <a href="https://arxiv.org/abs/2310.10076">Verbosity Bias in Preference Labeling by LLMs</a>.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 <li id="fn:6">
-<p>On cross-family verification outperforming self- and intra-family review—especially with GRPO reasoning post-training—see <a href="https://arxiv.org/abs/2512.02304">When Does Verification Pay Off?</a> (ICLR 2026), <a href="https://arxiv.org/abs/2607.21656">Cross-Model LLM Code Review</a> (KDD 2026), <a href="https://arxiv.org/abs/2604.06996">Self-Preference Bias in Rubric-Based Evaluation of LLMs</a>, and <a href="https://arxiv.org/abs/2404.13076">LLM Evaluators Recognize and Favor Their Own Generations</a> (NeurIPS 2024).&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+<p>Thanks to <a href="https://github.com/segiddins">Samuel Giddins</a> for suggesting repo-specific classification flows. Generating markdown skills with <a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/write-agent-prompts/SKILL.md">write-agent-prompts</a> and passing plain <code>.md</code> intermediate notes avoids the trap of building another stateful harness—the agent can use whatever memory layer it already has, or just files on disk.&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 <li id="fn:7">
-<p>Of the 45 claimed vulnerabilities <a href="https://daniel.haxx.se/blog/2026/11/18/curl-on-oss-scanner/">reported to curl</a>, maintainers confirmed five low-severity issues, reclassified 36 as ordinary non-security bugs sent to the wrong queue, rejected three as non-bugs, and noted one whose suggested patch would have introduced the vulnerability it warned about. Passive judging alone isn&rsquo;t enough: even separate models share correlated blind spots without adversarial pressure (<a href="https://arxiv.org/abs/2506.07962">Kim et al., ICML 2025</a>), and prompted LLM critique reliably fails without external execution feedback (<a href="https://arxiv.org/abs/2406.01297">Kamoi et al., TACL 2024</a>).&#160;<a href="#fnref:7" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+<p>On cross-family verification outperforming self- and intra-family review—especially with GRPO reasoning post-training—see <a href="https://arxiv.org/abs/2512.02304">When Does Verification Pay Off?</a> (ICLR 2026), <a href="https://arxiv.org/abs/2607.21656">Cross-Model LLM Code Review</a> (KDD 2026), <a href="https://arxiv.org/abs/2604.06996">Self-Preference Bias in Rubric-Based Evaluation of LLMs</a>, and <a href="https://arxiv.org/abs/2404.13076">LLM Evaluators Recognize and Favor Their Own Generations</a> (NeurIPS 2024).&#160;<a href="#fnref:7" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:8">
+<p>Of the 45 claimed vulnerabilities <a href="https://daniel.haxx.se/blog/2026/11/18/curl-on-oss-scanner/">reported to curl</a>, maintainers confirmed five low-severity issues, reclassified 36 as ordinary non-security bugs sent to the wrong queue, rejected three as non-bugs, and noted one whose suggested patch would have introduced the vulnerability it warned about. Passive judging alone isn&rsquo;t enough: even separate models share correlated blind spots without adversarial pressure (<a href="https://arxiv.org/abs/2506.07962">Kim et al., ICML 2025</a>), and prompted LLM critique reliably fails without external execution feedback (<a href="https://arxiv.org/abs/2406.01297">Kamoi et al., TACL 2024</a>).&#160;<a href="#fnref:8" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 </ol>
 </div>

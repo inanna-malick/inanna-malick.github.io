@@ -65,7 +65,7 @@
   "headline": "Hardening Codebases Against Agent Swarms",
   "description" : "Trading per-pass LLM code reading for scenario generators, splitting subagent roles to curb reward hacking, and locking down mundane invariant bugs.",
   "inLanguage" : "en",
-  "wordCount":  711 ,
+  "wordCount":  701 ,
   "datePublished" : "2026-11-27T00:00:00\u002b00:00",
   "dateModified" : "2026-11-27T00:00:00\u002b00:00",
   "image" : "https:\/\/recursion.wtf\/img\/avatar-icon.png",
@@ -258,7 +258,7 @@
 <p>This post and <a href="/posts/maintainer-sympathy/">Maintainer Sympathy</a> are a human-facing overview of the defender-side <a href="https://github.com/inanna-malick/agent-skills/blob/main/skills/proptest-campaign/SKILL.md">proptest-campaign skill</a>, intended to help harden repositories against that pipeline (and, hopefully, against others like it)<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup>.</p>
 <h3 id="spend-tokens-on-scenario-generators-not-llm-analysis">Spend tokens on scenario generators, not LLM analysis</h3>
 <p>Having models read code directly to hunt for bugs burns tokens on every analysis pass.</p>
-<p>Instead, I suggest spending those tokens to build property-testing suites that can exercise millions of generated scenarios, trading expensive inference for CPU and RAM. This is used at scale for correctness-critical code like <a href="https://dropbox.tech/infrastructure/-testing-our-new-sync-engine">Dropbox&rsquo;s file tree synchronization layer</a>, where I used to work. Before agents it was viable but time-consuming; in 2026 you can just spin up a swarm to build property-testing suites for defense in depth<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</p>
+<p>Instead, I suggest spending those tokens to build property-testing suites that can exercise millions of generated scenarios, trading expensive inference for CPU and RAM. We used this heavily on <a href="https://dropbox.tech/infrastructure/-testing-our-new-sync-engine">Dropbox&rsquo;s core sync engine</a>. Before agents it was viable but time-consuming; in 2026 you can just spin up a swarm to build property-testing suites for defense in depth<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</p>
 <h3 id="lock-down-the-correctness-bugs-advisories-are-built-from">Lock down the correctness bugs advisories are built from</h3>
 <p>Put specification, code reading, and testing in one context window and you hit a principal–agent problem: the model wants to prove it did a good job, so it takes the shortest path to a passing test. Splitting roles realigns incentives and makes reward hacking harder<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>.</p>
 <p>Worse, prompting an agent to &ldquo;hunt security vulnerabilities&rdquo; reliably degrades its engineering judgment<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup>. &ldquo;Vulnerability&rdquo; encourages storytelling; down in the code, multi-step advisories are built from mundane broken invariants.</p>
